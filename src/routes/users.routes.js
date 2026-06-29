@@ -1,28 +1,16 @@
 const router = require('express').Router();
+const requireAuth = require('../middlewares/auth.middleware');
+const requireRole = require('../middlewares/role.middleware');
 const itemsController = require('../controllers/items.controller');
+const ctrl = require('../controllers/users.controller');
 
-/**
- * @swagger
- * tags:
- *   name: Users
- *   description: Recursos públicos de usuario
- */
-
-/**
- * @swagger
- * /api/users/{id}/items:
- *   get:
- *     summary: Artículos publicados por un usuario
- *     tags: [Users]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema: { type: integer }
- *     responses:
- *       200:
- *         description: Lista de artículos del usuario
- */
 router.get('/:id/items', itemsController.getUserItems);
+
+router.get('/',            requireAuth, requireRole('admin'),       ctrl.getUsers);
+router.get('/:id',         ctrl.getUserById);
+router.put('/:id',         requireAuth,                              ctrl.updateUser);
+router.patch('/:id/role',  requireAuth, requireRole('admin'),       ctrl.updateUserRole);
+router.patch('/:id/status',requireAuth, requireRole('admin'),       ctrl.updateUserStatus);
+router.delete('/:id',      requireAuth,                              ctrl.deleteUser);
 
 module.exports = router;
