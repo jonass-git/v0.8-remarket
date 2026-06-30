@@ -1,0 +1,30 @@
+<section class="login-shell">
+  <div class="login-card shadow-lg">
+    <div class="login-tabs">
+      <button
+        type="button"
+        class="login-tab"
+        [class.active]="mostrarLogin"
+        (click)="mostrarLogin = true"
+      >
+        <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesión
+      </button>
+      <button
+        type="button"
+        class="login-tab"
+        [class.active]="!mostrarLogin"
+        (click)="mostrarLogin = false"
+      >
+        <i class="bi bi-person-plus me-2"></i>Registrarse
+      </button>
+    </div>
+
+    <div class="login-body">
+      @if (mostrarLogin) {
+        <app-login-form></app-login-form>
+      } @else {
+        <app-register-form></app-register-form>
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,72 @@
+<div class="container my-4">
+  <div class="rm-hero p-4 rounded-4 mb-4 d-flex justify-content-between align-items-center">
+    <div>
+      <h1 class="display-6 fw-extrabold mb-1">Panel de administración</h1>
+      <p class="opacity-75 mb-0">Estadísticas, usuarios, categorías y marcas.</p>
+    </div>
+    <a routerLink="/brands" class="btn btn-success"><i class="bi bi-bookmarks me-1"></i> Marcas</a>
+  </div>
+
+  <ul class="nav nav-pills mb-4 gap-2">
+    <li class="nav-item"><button class="nav-link" [class.active]="activeTab() === 'stats'"     (click)="activeTab.set('stats')"><i class="bi bi-graph-up me-1"></i>Estadísticas</button></li>
+    <li class="nav-item"><button class="nav-link" [class.active]="activeTab() === 'users'"     (click)="activeTab.set('users')"><i class="bi bi-people me-1"></i>Usuarios</button></li>
+  </ul>
+
+  @if (activeTab() === 'stats') {
+    <app-admin-stats></app-admin-stats>
+  }
+
+  @if (activeTab() === 'users') {
+    @if (loading()) {
+      <div class="d-flex justify-content-center py-5"><div class="spinner-rm"></div></div>
+    } @else {
+      <div class="rm-card p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">ID</th>
+                <th>Usuario</th>
+                <th>Email</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th class="text-end pe-4">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of users(); track u.id) {
+                <tr>
+                  <td class="ps-4 text-muted">{{ u.id }}</td>
+                  <td class="fw-semibold">{{ u.username }}</td>
+                  <td class="text-muted">{{ u.email }}</td>
+                  <td>
+                    <select [value]="u.role" (change)="changeRole(u, $any($event.target).value)" class="form-select form-select-sm d-inline-block w-auto" [disabled]="u.role === 'admin'">
+                      <option value="user">user</option>
+                      <option value="moderator">moderator</option>
+                      <option value="admin">admin</option>
+                    </select>
+                  </td>
+                  <td>
+                    <span class="rm-badge"
+                      [class.bg-rm-success]="u.status === 'active'"
+                      [class.bg-rm-danger]="u.status === 'blocked'"
+                      [class.bg-rm-neutral]="u.status === 'deleted'">
+                      {{ u.status }}
+                    </span>
+                  </td>
+                  <td class="text-end pe-4">
+                    @if (u.status !== 'deleted') {
+                      <button (click)="toggleStatus(u)" class="btn btn-sm btn-outline-warning rounded-pill px-3">
+                        {{ u.status === 'blocked' ? 'Desbloquear' : 'Bloquear' }}
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  }
+</div>

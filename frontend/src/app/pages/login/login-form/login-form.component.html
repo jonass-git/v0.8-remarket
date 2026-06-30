@@ -1,0 +1,22 @@
+<form [formGroup]="loginForm" (ngSubmit)="getDataForm()">
+  <h3 class="fw-extrabold mb-1" style="color: #0f172a;">Bienvenido de vuelta</h3>
+  <p class="text-muted mb-4">Inicia sesión para gestionar tus artículos.</p>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold">Correo Electrónico</label>
+    <input type="email" formControlName="email" class="form-control" placeholder="tu@email.com" />
+    @if (checkControl('email', 'required')) { <div class="text-danger small mt-1">El email es obligatorio</div> }
+    @if (checkControl('email', 'pattern'))  { <div class="text-danger small mt-1">El email no es válido</div> }
+  </div>
+
+  <div class="mb-4">
+    <label class="form-label fw-semibold">Contraseña</label>
+    <input type="password" formControlName="password" class="form-control" placeholder="••••••••" />
+    @if (checkControl('password', 'required'))   { <div class="text-danger small mt-1">La contraseña es obligatoria</div> }
+    @if (checkControl('password', 'minlength'))  { <div class="text-danger small mt-1">Mínimo 8 caracteres</div> }
+  </div>
+
+  <button type="submit" class="btn btn-success w-100 py-2 fw-bold" [disabled]="loginForm.invalid">
+    <i class="bi bi-box-arrow-in-right me-1"></i> Entrar
+  </button>
+</form>

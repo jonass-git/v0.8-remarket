@@ -1,0 +1,28 @@
+form { display: block; }
+.form-control {
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+.form-control:focus {
+  border-color: #198754;
+  box-shadow: 0 0 0 0.2rem rgba(25,135,84,0.15);
+  outline: none;
+}
+.btn-success {
+  background: #198754;
+  border-color: #198754;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease;
+}
+.btn-success:hover:not(:disabled) {
+  background: #146c43;
+  border-color: #146c43;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(25,135,84,0.25);
+}
+.btn-success:disabled { opacity: 0.5; cursor: not-allowed; }
+.form-label { color: #1f2937; font-size: 0.9rem; margin-bottom: 0.4rem; }
+.text-danger { font-size: 0.8rem; }

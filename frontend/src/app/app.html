@@ -1,0 +1,93 @@
+@if (authService.isLoggedIn()) {
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark rm-navbar shadow border-bottom border-secondary-subtle py-3">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/home">
+          <span class="rm-logo">
+            <span class="rm-logo-r">R</span><span class="rm-logo-m">M</span>
+          </span>
+          <span class="fs-5 fw-black text-white letter-spacing-tight">
+            Re<span class="text-success">Market</span>
+          </span>
+        </a>
+
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+            <li class="nav-item">
+              <a class="nav-link rm-nav-link" routerLink="/home" routerLinkActive="active">
+                <i class="bi bi-house-door me-1"></i> Inicio
+              </a>
+            </li>
+            <li class="nav-item ms-lg-2">
+              <a class="nav-link rm-nav-link" routerLink="/anuncio/nuevo" routerLinkActive="active">
+                <i class="bi bi-plus-circle me-1"></i> Publicar
+              </a>
+            </li>
+            <li class="nav-item ms-lg-2">
+              <a class="nav-link rm-nav-link" routerLink="/favoritos" routerLinkActive="active">
+                <i class="bi bi-heart me-1"></i> Favoritos
+              </a>
+            </li>
+            <li class="nav-item ms-lg-2">
+              <a class="nav-link rm-nav-link" routerLink="/mensajes" routerLinkActive="active">
+                <i class="bi bi-chat-dots me-1"></i> Mensajes
+              </a>
+            </li>
+            @if (authService.role() === 'moderator' || authService.role() === 'admin') {
+              <li class="nav-item ms-lg-2">
+                <a class="nav-link rm-nav-link" routerLink="/mod-dashboard" routerLinkActive="active">
+                  <i class="bi bi-shield-check me-1"></i> Moderación
+                </a>
+              </li>
+            }
+            @if (authService.role() === 'admin') {
+              <li class="nav-item ms-lg-2">
+                <a class="nav-link rm-nav-link" routerLink="/admin-dashboard" routerLinkActive="active">
+                  <i class="bi bi-gear me-1"></i> Admin
+                </a>
+              </li>
+            }
+          </ul>
+
+          <div class="dropdown">
+            <button class="btn btn-dark bg-transparent border-0 d-flex align-items-center gap-2 dropdown-toggle" data-bs-toggle="dropdown">
+              <div class="rm-avatar">
+                {{ (authService.currentUser()?.username || '?')[0].toUpperCase() }}
+              </div>
+              <span class="text-light d-none d-sm-block fw-semibold">
+                {{ authService.currentUser()?.username }}
+              </span>
+              @if (authService.role()) {
+                <span class="rm-badge bg-rm-success d-none d-md-inline-block">
+                  {{ authService.role() }}
+                </span>
+              }
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" style="border-radius: 0.75rem;">
+              <li><a class="dropdown-item" routerLink="/perfil"><i class="bi bi-person me-2"></i>Mi perfil</a></li>
+              <li><a class="dropdown-item" routerLink="/favoritos"><i class="bi bi-heart me-2"></i>Favoritos</a></li>
+              <li><a class="dropdown-item" routerLink="/mensajes"><i class="bi bi-chat-dots me-2"></i>Mensajes</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><button class="dropdown-item text-danger" (click)="logout()"><i class="bi bi-box-arrow-right me-2"></i>Salir</button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+}
+
+<main class="container my-4 pb-5">
+  <router-outlet />
+</main>
+
+<footer class="rm-footer border-top text-center py-4 mt-auto">
+  <div class="container">
+    <p class="mb-1 small fw-semibold">ReMarket · Plataforma de compraventa de segunda mano</p>
+    <small class="text-muted">Angular {{ '·' }} Node.js {{ '·' }} MySQL · Proyecto Final UNIR</small>
+  </div>
+</footer>

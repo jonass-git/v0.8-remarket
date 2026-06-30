@@ -1,0 +1,61 @@
+.messages-list { min-height: 70vh; }
+
+.conv-item {
+  display: block;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.4rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.conv-item:hover { background: #f3f4f6; }
+
+.conv-item.active {
+  background: #d1fae5;
+  border-color: #198754;
+}
+
+.messages-thread {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.thread-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bubble {
+  max-width: 70%;
+  align-self: flex-start;
+  background: #f1f5f9;
+  padding: 0.6rem 0.9rem;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+}
+
+.bubble.mine {
+  align-self: flex-end;
+  background: #198754;
+  color: white;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+}
+
+.bubble-text { white-space: pre-wrap; word-break: break-word; }
+.bubble-time { font-size: 0.7rem; opacity: 0.6; margin-top: 0.2rem; }
+
+.thread-input {
+  display: flex;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.thread-input .form-control { flex: 1; }

@@ -1,0 +1,90 @@
+<div class="container-fluid my-4">
+  <div class="row g-3">
+    <aside class="col-12 col-md-4 col-lg-3">
+      <div class="rm-card p-3 messages-list">
+        <h5 class="fw-bold mb-3"><i class="bi bi-chat-dots me-2 text-success"></i>Conversaciones</h5>
+        @if (loadingList()) {
+          <div class="d-flex justify-content-center py-3"><div class="spinner-rm" style="width:2rem;height:2rem;"></div></div>
+        } @else if (conversations().length === 0) {
+          <div class="rm-empty py-4">
+            <i class="bi bi-chat"></i>
+            <p class="small">Sin conversaciones.<br>Contacta con un vendedor para empezar.</p>
+          </div>
+        } @else {
+          <ul class="list-unstyled mb-0">
+            @for (c of conversations(); track c.conversation_id) {
+              <li>
+                <button
+                  class="conv-item w-100 text-start"
+                  [class.active]="activeId() === c.conversation_id"
+                  (click)="openConversation(c.conversation_id)"
+                >
+                  <div class="d-flex justify-content-between align-items-start">
+                    <strong class="text-truncate">{{ c.item_title }}</strong>
+                    <small class="text-muted ms-2">{{ c.last_message_at | date:'dd/MM' }}</small>
+                  </div>
+                  <div class="small text-muted text-truncate">
+                    @if (c.buyer_username === auth.currentUser()?.username) {
+                      Con {{ c.seller_username }}
+                    } @else {
+                      De {{ c.buyer_username }}
+                    }
+                  </div>
+                  <div class="small text-muted text-truncate">{{ c.last_message || '—' }}</div>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </aside>
+
+    <section class="col-12 col-md-8 col-lg-9">
+      <div class="rm-card p-4 messages-thread">
+        @if (!activeId()) {
+          <div class="rm-empty py-5">
+            <i class="bi bi-chat-square-text"></i>
+            <h4>Selecciona una conversación</h4>
+            <p>Elige una conversación de la izquierda para leer y responder mensajes.</p>
+          </div>
+        } @else if (loadingThread()) {
+          <div class="d-flex justify-content-center py-5"><div class="spinner-rm"></div></div>
+        } @else {
+          <header class="border-bottom pb-3 mb-3">
+            <a [routerLink]="['/anuncio', activeConv()?.item_id]" class="text-decoration-none">
+              <h5 class="fw-bold mb-0">{{ activeConv()?.item_title }}</h5>
+            </a>
+          </header>
+
+          <div class="thread-body">
+            @for (m of messages(); track m.id) {
+              <div class="bubble" [class.mine]="isMine(m)">
+                <div class="bubble-text">{{ m.content }}</div>
+                <div class="bubble-time">{{ m.sent_at | date:'HH:mm' }}</div>
+              </div>
+            }
+            @if (messages().length === 0) {
+              <div class="rm-empty py-3">
+                <i class="bi bi-chat"></i>
+                <p>No hay mensajes en esta conversación.</p>
+              </div>
+            }
+          </div>
+
+          <form class="thread-input" (submit)="$event.preventDefault(); send()">
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Escribe un mensaje…"
+              [(ngModel)]="newMessage"
+              name="msg"
+            />
+            <button type="submit" class="btn btn-success px-3" [disabled]="!newMessage.trim()">
+              <i class="bi bi-send"></i>
+            </button>
+          </form>
+        }
+      </div>
+    </section>
+  </div>
+</div>

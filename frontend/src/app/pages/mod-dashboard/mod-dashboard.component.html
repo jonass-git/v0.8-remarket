@@ -1,0 +1,55 @@
+<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">Reportes pendientes</h2>
+    <button (click)="refresh()" class="btn btn-outline-success btn-sm rounded-pill px-3">
+      <i class="bi bi-arrow-clockwise"></i> Actualizar
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="d-flex justify-content-center py-5">
+      <div class="spinner-border text-success" style="width: 3rem; height: 3rem;"></div>
+    </div>
+  } @else if (reports().length === 0) {
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+      <i class="bi bi-check-circle fs-1 text-success mb-3 d-block"></i>
+      <h4 class="fw-bold">Sin reportes pendientes</h4>
+      <p class="text-muted mb-0">No hay nada que revisar ahora mismo.</p>
+    </div>
+  } @else {
+    <div class="row g-3">
+      @for (r of reports(); track r.id) {
+        <div class="col-12">
+          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <h5 class="fw-bold mb-1">{{ r.item_title }}</h5>
+                <small class="text-muted">
+                  Reportado por <strong>@{{ r.reporter_username }}</strong> ·
+                  {{ r.created_at | date:'dd/MM/yyyy HH:mm' }}
+                </small>
+              </div>
+              <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2 rounded-pill">
+                Estado artículo: {{ r.item_status }}
+              </span>
+            </div>
+
+            <p class="mb-3"><strong>Motivo:</strong> {{ r.reason }}</p>
+
+            <div class="d-flex gap-2 justify-content-end">
+              <a [routerLink]="['/anuncio', r.item_id]" class="btn btn-light btn-sm rounded-pill px-3">
+                Ver artículo
+              </a>
+              <button (click)="resolve(r, 'resolved_active')" class="btn btn-success btn-sm rounded-pill px-3">
+                <i class="bi bi-check2-circle"></i> Mantener activo
+              </button>
+              <button (click)="resolve(r, 'resolved_removed')" class="btn btn-danger btn-sm rounded-pill px-3">
+                <i class="bi bi-trash3"></i> Retirar
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

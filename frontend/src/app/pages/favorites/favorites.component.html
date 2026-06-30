@@ -1,0 +1,31 @@
+<div class="container my-4">
+  <div class="rm-hero p-5 rounded-4 mb-4">
+    <h1 class="display-6 fw-extrabold mb-1">Mis favoritos</h1>
+    <p class="opacity-75 mb-0">Los artículos que guardaste para mirar después.</p>
+  </div>
+
+  @if (loading()) {
+    <div class="d-flex justify-content-center py-5">
+      <div class="spinner-rm"></div>
+    </div>
+  } @else if (items().length === 0) {
+    <div class="rm-card p-5">
+      <div class="rm-empty">
+        <i class="bi bi-heart"></i>
+        <h3>Sin favoritos todavía</h3>
+        <p>Marca con el corazón los artículos que te interesen y aparecerán aquí.</p>
+        <a routerLink="/home" class="btn btn-success px-4 py-2 mt-3">
+          <i class="bi bi-search me-1"></i> Explorar artículos
+        </a>
+      </div>
+    </div>
+  } @else {
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+      @for (item of items(); track item.id) {
+        <div class="col">
+          <app-item-card [item]="item"></app-item-card>
+        </div>
+      }
+    </div>
+  }
+</div>

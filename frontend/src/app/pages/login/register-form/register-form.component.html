@@ -1,0 +1,38 @@
+<form [formGroup]="registerForm" (ngSubmit)="getDataForm()">
+  <h3 class="fw-extrabold mb-1" style="color: #0f172a;">Crea tu cuenta</h3>
+  <p class="text-muted mb-4">Empieza a comprar y vender en ReMarket.</p>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold">Nombre de usuario</label>
+    <input type="text" formControlName="username" class="form-control" placeholder="javi_market" />
+    @if (checkControl('username', 'required'))  { <div class="text-danger small mt-1">El nombre es obligatorio</div> }
+    @if (checkControl('username', 'minlength')) { <div class="text-danger small mt-1">Mínimo 3 caracteres</div> }
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold">Correo Electrónico</label>
+    <input type="email" formControlName="email" class="form-control" placeholder="tu@email.com" />
+    @if (checkControl('email', 'required')) { <div class="text-danger small mt-1">El email es obligatorio</div> }
+    @if (checkControl('email', 'pattern'))  { <div class="text-danger small mt-1">El email no es válido</div> }
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold">Contraseña</label>
+    <input type="password" formControlName="password" class="form-control" placeholder="••••••••" />
+    @if (checkControl('password', 'required'))  { <div class="text-danger small mt-1">La contraseña es obligatoria</div> }
+    @if (checkControl('password', 'minlength')) { <div class="text-danger small mt-1">Mínimo 8 caracteres</div> }
+  </div>
+
+  <div class="mb-4">
+    <label class="form-label fw-semibold">Confirmar Contraseña</label>
+    <input type="password" formControlName="confirmPassword" class="form-control" placeholder="••••••••" />
+    @if (registerForm.hasError('passwordMismatch') &&
+       (registerForm.get('password')?.touched || registerForm.get('confirmPassword')?.touched)) {
+      <div class="text-danger small mt-1">Las contraseñas no coinciden.</div>
+    }
+  </div>
+
+  <button type="submit" class="btn btn-success w-100 py-2 fw-bold" [disabled]="!registerForm.valid">
+    <i class="bi bi-person-plus me-1"></i> Crear cuenta
+  </button>
+</form>

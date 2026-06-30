@@ -1,0 +1,4 @@
+.stat-card { transition: transform 0.2s ease; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+.nav-pills .nav-link { color: #1f2937; font-weight: 600; }
+.nav-pills .nav-link.active { background: #198754; color: white; }

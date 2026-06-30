@@ -1,0 +1,90 @@
+<div class="container my-4">
+  @if (loading()) {
+    <div class="d-flex justify-content-center py-5"><div class="spinner-rm"></div></div>
+  } @else {
+    <div class="rm-card p-4 mb-4 d-flex align-items-center gap-3">
+      <div class="rm-avatar-large">
+        {{ (user?.username || '?')[0].toUpperCase() }}
+      </div>
+      <div class="flex-grow-1">
+        <h2 class="fw-extrabold mb-1">{{ user?.username }}</h2>
+        <p class="text-muted mb-1">{{ user?.email }}</p>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+          <span class="rm-badge bg-rm-success">{{ user?.role || 'user' }}</span>
+          @if (ratingAvg() !== '—') {
+            <span class="rm-badge bg-rm-warning">
+              <i class="bi bi-star-fill me-1"></i>{{ ratingAvg() }} ({{ myValuations().length }})
+            </span>
+          }
+        </div>
+      </div>
+      <a routerLink="/anuncio/nuevo" class="btn btn-success px-4 py-2">
+        <i class="bi bi-plus-circle me-1"></i> Publicar
+      </a>
+    </div>
+
+    <h4 class="fw-bold mb-3">Mis artículos ({{ myItems().length }})</h4>
+    @if (myItems().length === 0) {
+      <div class="rm-card p-4">
+        <div class="rm-empty">
+          <i class="bi bi-box"></i>
+          <p>Aún no has publicado nada.</p>
+        </div>
+      </div>
+    } @else {
+      <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-5">
+        @for (i of myItems(); track i.id) {
+          <div class="col">
+            <a [routerLink]="['/anuncio', i.id]" class="text-decoration-none text-reset">
+              <div class="rm-card p-3 h-100 d-flex flex-column">
+                @if (i.photos && i.photos.length) {
+                  <img [src]="i.photos[0]" class="rounded-3 mb-2" style="height:140px; object-fit:cover; width:100%;" />
+                }
+                <h6 class="fw-bold mb-1 text-truncate">{{ i.title }}</h6>
+                <div class="d-flex justify-content-between align-items-center mt-auto">
+                  <span class="text-success fw-bold">{{ i.price | currency:'EUR' }}</span>
+                  <span class="rm-badge"
+                    [class.bg-rm-success]="i.status === 'published'"
+                    [class.bg-rm-warning]="i.status === 'draft' || i.status === 'under_review'"
+                    [class.bg-rm-danger]="i.status === 'removed'">
+                    {{ i.status }}
+                  </span>
+                </div>
+              </div>
+            </a>
+          </div>
+        }
+      </div>
+    }
+
+    <h4 class="fw-bold mb-3">Valoraciones recibidas</h4>
+    @if (myValuations().length === 0) {
+      <div class="rm-card p-4">
+        <div class="rm-empty">
+          <i class="bi bi-star"></i>
+          <p>Aún no tienes valoraciones.</p>
+        </div>
+      </div>
+    } @else {
+      <div class="rm-card p-3">
+        @for (v of myValuations(); track v.id) {
+          <div class="border-bottom py-3">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <strong>@{{ v.reviewer_username }}</strong>
+                <span class="text-warning ms-2">
+                  @for (s of [1,2,3,4,5]; track s) {
+                    <i class="bi" [class.bi-star-fill]="s <= v.score" [class.bi-star]="s > v.score"></i>
+                  }
+                </span>
+              </div>
+              <small class="text-muted">{{ v.created_at | date:'dd/MM/yyyy' }}</small>
+            </div>
+            @if (v.comment) { <p class="text-muted mb-0 mt-1">{{ v.comment }}</p> }
+            <small class="text-muted">Por: {{ v.item_title }}</small>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
