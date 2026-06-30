@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ItemService } from '../../service/item.service';
@@ -19,6 +19,7 @@ import Swal from 'sweetalert2';
 export class ItemDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
   private itemService = inject(ItemService);
   private reportService = inject(ReportService);
   private messageService = inject(MessageService);
@@ -31,22 +32,29 @@ export class ItemDetailComponent implements OnInit {
 
   ngOnInit(): void {
     const itemId = this.route.snapshot.paramMap.get('id');
+    console.log('[ItemDetail] ngOnInit — id de ruta:', itemId);
     if (itemId) {
       this.loadItem(+itemId);
     } else {
+      console.warn('[ItemDetail] No se encontró id en la ruta');
       this.isLoading = false;
     }
   }
 
   async loadItem(id: number): Promise<void> {
+    console.log('[ItemDetail] Cargando artículo id:', id);
     this.isLoading = true;
     try {
       this.item = await this.itemService.getById(id);
+      console.log('[ItemDetail] Artículo recibido:', this.item);
+      console.log('[ItemDetail] Fotos:', this.item.photos);
+      console.log('[ItemDetail] Vendedor:', this.item.user);
       if (this.item.photos && this.item.photos.length > 0) {
         this.activePhoto = this.item.photos[0];
+        console.log('[ItemDetail] Foto activa:', this.activePhoto);
       }
     } catch (error) {
-      console.error('Error al cargar el detalle del anuncio:', error);
+      console.error('[ItemDetail] Error al cargar el artículo id', id, ':', error);
       Swal.fire({
         title: 'Error',
         text: 'No se pudo encontrar el anuncio solicitado.',
@@ -56,6 +64,7 @@ export class ItemDetailComponent implements OnInit {
       this.router.navigate(['/home']);
     } finally {
       this.isLoading = false;
+      this.cdr.detectChanges();
     }
   }
 

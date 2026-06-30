@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ItemService } from '../../service/item.service';
@@ -16,6 +16,7 @@ import { ItemCardComponent } from '../../components/item-card/item-card.componen
 export class HomeComponent implements OnInit {
   private itemService = inject(ItemService);
   private categoryService = inject(CategoryService);
+  private cdr = inject(ChangeDetectorRef);
 
   // Estado del listado y paginación
   items: IItem[] = [];
@@ -44,44 +45,52 @@ export class HomeComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    console.log('[Home] ngOnInit — carga inicial');
     this.loadItems();
     this.categoryService.getAll()
-      .then(c => this.categories.set(c))
-      .catch(err => console.error('Error al cargar categorías:', err));
+      .then(c => {
+        this.categories.set(c);
+        console.log('[Home] Categorías cargadas:', c.length, c.map(x => x.name));
+      })
+      .catch(err => console.error('[Home] Error al cargar categorías:', err));
   }
 
-  // Cargar anuncios aplicando filtros activos
   async loadItems(page: number = 1): Promise<void> {
+    const filtros = {
+      search: this.searchQuery || undefined,
+      category_id: this.selectedCategory !== 0 ? this.selectedCategory : undefined,
+      item_condition: this.selectedCondition || undefined,
+      min_price: this.minPrice !== null ? this.minPrice : undefined,
+      max_price: this.maxPrice !== null ? this.maxPrice : undefined,
+      page,
+      per_page: this.perPage
+    };
+    console.log('[Home] loadItems — página:', page, '| filtros activos:', filtros);
+
     this.isLoading = true;
     this.currentPage = page;
     try {
-      const response = await this.itemService.getAll({
-        search: this.searchQuery || undefined,
-        category_id: this.selectedCategory !== 0 ? this.selectedCategory : undefined,
-        item_condition: this.selectedCondition || undefined,
-        min_price: this.minPrice !== null ? this.minPrice : undefined,
-        max_price: this.maxPrice !== null ? this.maxPrice : undefined,
-        page: this.currentPage,
-        per_page: this.perPage
-      });
-
+      const response = await this.itemService.getAll(filtros);
       this.items = response.results;
       this.totalItems = response.total;
       this.totalPages = response.total_pages;
+      console.log('[Home] Respuesta recibida —', response.total, 'resultados,', response.total_pages, 'páginas');
+      console.log('[Home] Artículos:', this.items.map(i => `[${i.id}] ${i.title}`));
     } catch (error) {
-      console.error('Error al cargar los anuncios:', error);
+      console.error('[Home] Error al cargar anuncios:', error);
     } finally {
       this.isLoading = false;
+      this.cdr.detectChanges();
     }
   }
 
-  // Ejecutar búsqueda (vuelve a la página 1)
   onSearch(): void {
+    console.log('[Home] onSearch — búsqueda:', `"${this.searchQuery}"`, '| categoría:', this.selectedCategory, '| condición:', this.selectedCondition, '| precio:', this.minPrice, '-', this.maxPrice);
     this.loadItems(1);
   }
 
-  // Limpiar todos los filtros y recargar
   clearFilters(): void {
+    console.log('[Home] clearFilters — limpiando todos los filtros');
     this.searchQuery = '';
     this.selectedCategory = 0;
     this.selectedCondition = '';
@@ -90,11 +99,10 @@ export class HomeComponent implements OnInit {
     this.loadItems(1);
   }
 
-  // Navegar a una página específica
   changePage(page: number): void {
     if (page >= 1 && page <= this.totalPages) {
+      console.log('[Home] changePage —', this.currentPage, '→', page);
       this.loadItems(page);
-      // Hacer scroll suave hacia arriba al cambiar de página
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
