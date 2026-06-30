@@ -3,13 +3,13 @@
 --  Schema MySQL
 -- ============================================================
 
-DROP DATABASE IF EXISTS Proyecto_Final_UNIR;
+DROP DATABASE IF EXISTS proyect_shop_BD;
 
-CREATE DATABASE Proyecto_Final_UNIR
+CREATE DATABASE proyect_shop_BD
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE Proyecto_Final_UNIR;
+USE proyect_shop_BD;
 
 -- ------------------------------------------------------------
 -- BRANDS
@@ -63,6 +63,9 @@ CREATE TABLE items (
   price          DECIMAL(10, 2) NOT NULL,
   item_condition ENUM('new', 'like_new', 'good', 'fair', 'poor') NOT NULL,
   status         ENUM('draft', 'published', 'under_review', 'removed', 'sold') NOT NULL DEFAULT 'draft',
+  location       VARCHAR(150),
+  latitude       DECIMAL(9, 6),
+  longitude      DECIMAL(9, 6),
   created_at     DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id)     REFERENCES users(id)      ON DELETE CASCADE,

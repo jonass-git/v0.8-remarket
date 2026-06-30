@@ -46,213 +46,215 @@ INSERT INTO users (id, username, email, password_hash, avatar_url, role, status)
 --            8=Intel 9=AMD 10=NVIDIA 11=Corsair 12=Kingston 13=Seagate
 --            14=WD 15=LG 16=Sony 17=Logitech 18=Razer
 -- ============================================================
-INSERT INTO items (id, user_id, category_id, brand_id, title, model, description, specs, price, item_condition, status) VALUES
+INSERT INTO items (id, user_id, category_id, brand_id, title, model, description, specs, price, item_condition, status, location, latitude, longitude) VALUES
+
 
   -- ── PORTÁTILES GAMING ──────────────────────────────────────
   (1,  3, 10, 4,  'MSI Raider GE76',               'GE76 12UHS',
    'Portátil gaming de alto rendimiento. Pantalla 17.3" 360Hz. Estado impecable.',
    '{"cpu":"Intel Core i9-12900H","ram":"32GB DDR5","storage":"1TB NVMe SSD","gpu":"RTX 3080 Ti 16GB","pantalla":"17.3 360Hz FHD","os":"Windows 11"}',
-   1350.00, 'like_new', 'published'),
+   1350.00, 'like_new', 'published', 'Madrid', 40.416775, -3.70379),
 
   (2,  4, 10, 3,  'ASUS ROG Strix G15',             'G513QM-HF113',
    'Ryzen 9 + RTX 3060. Muy buen estado, solo marcas mínimas en la carcasa.',
    '{"cpu":"AMD Ryzen 9 5900HX","ram":"16GB DDR4","storage":"512GB NVMe SSD","gpu":"RTX 3060 6GB","pantalla":"15.6 144Hz FHD","os":"Windows 11"}',
-   850.00, 'good', 'published'),
+   850.00, 'good', 'published', 'Barcelona', 41.385064, 2.173403),
 
   (3,  7, 10, 4,  'MSI Katana GF76',                'GF76 12UC',
    'Gaming de gama media, buen rendimiento para el precio. Teclado retroiluminado.',
    '{"cpu":"Intel Core i7-12650H","ram":"16GB DDR4","storage":"512GB NVMe SSD","gpu":"RTX 3050 Ti 4GB","pantalla":"17.3 144Hz FHD","os":"Windows 11"}',
-   650.00, 'good', 'published'),
+   650.00, 'good', 'published', 'Valencia', 39.469907, -0.376288),
 
   (4,  8, 10, 6,  'HP OMEN 16',                     'OMEN 16-b1005ns',
    'Un año de uso. Excelente pantalla QHD. Incluye mochila HP.',
    '{"cpu":"Intel Core i7-12700H","ram":"16GB DDR5","storage":"1TB NVMe SSD","gpu":"RTX 3070 Ti 8GB","pantalla":"16 165Hz QHD","os":"Windows 11"}',
-   900.00, 'like_new', 'published'),
+   900.00, 'like_new', 'published', 'Sevilla', 37.389092, -5.984459),
 
   -- ── PORTÁTILES ULTRABOOK ───────────────────────────────────
   (5,  5, 11, 1,  'Apple MacBook Air M2',            'MLXW3Y/A',
    'Chip M2, color Midnight. Batería al 95%. Con caja y cargador MagSafe.',
    '{"cpu":"Apple M2 8 núcleos","ram":"8GB unificada","storage":"256GB SSD","pantalla":"13.6 Liquid Retina","os":"macOS Ventura"}',
-   950.00, 'like_new', 'published'),
+   950.00, 'like_new', 'published', 'Zaragoza', 41.648823, -0.889085),
 
   (6,  6, 11, 5,  'Lenovo ThinkPad X1 Carbon Gen 11','X1C Gen11',
    'Ultrabook empresarial, teclado retroiluminado, huella dactilar. Poco uso.',
    '{"cpu":"Intel Core i7-1365U","ram":"16GB LPDDR5","storage":"512GB SSD","pantalla":"14 IPS 2.8K OLED","os":"Windows 11 Pro"}',
-   1100.00, 'like_new', 'published'),
+   1100.00, 'like_new', 'published', 'Bilbao', 43.263013, -2.935),
 
   (7,  9, 11, 7,  'Dell XPS 13 Plus',                '9320',
    'Diseño premium, pantalla OLED 13.4". Batería nueva.',
    '{"cpu":"Intel Core i7-1260P","ram":"16GB LPDDR5","storage":"512GB NVMe SSD","pantalla":"13.4 OLED 3.5K","os":"Windows 11"}',
-   1050.00, 'good', 'published'),
+   1050.00, 'good', 'published', 'Málaga', 36.721303, -4.421398),
 
   -- ── PORTÁTIL EN BORRADOR (no debe aparecer en listados públicos) ──
   (8,  3, 11, 1,  'MacBook Pro M3 (borrador)',        'MBP M3 14',
    'Pendiente de revisar antes de publicar.',
    '{"cpu":"Apple M3 Pro","ram":"18GB","storage":"512GB SSD","pantalla":"14.2 Liquid Retina XDR","os":"macOS Sonoma"}',
-   1800.00, 'like_new', 'draft'),
+   1800.00, 'like_new', 'draft', 'Madrid', 40.416775, -3.70379),
 
   -- ── PROCESADORES ──────────────────────────────────────────
   (9,  3, 14, 8,  'Intel Core i9-13900K',             'BX8071513900K',
    'Procesador sin uso, desellado solo para comprobar pines. Socket LGA1700.',
    '{"nucleos":"24 (8P+16E)","frecuencia_base":"3.0 GHz","frecuencia_boost":"5.8 GHz","socket":"LGA1700","tdp":"125W"}',
-   380.00, 'new', 'published'),
+   380.00, 'new', 'published', 'Barcelona', 41.385064, 2.173403),
 
   (10, 4, 14, 9,  'AMD Ryzen 9 7950X',                '100-100000514WOF',
    'Usado 8 meses en build de workstation. Incluye disipador Noctua NH-D15.',
    '{"nucleos":"16","frecuencia_base":"4.5 GHz","frecuencia_boost":"5.7 GHz","socket":"AM5","tdp":"170W"}',
-   480.00, 'good', 'published'),
+   480.00, 'good', 'published', 'Valencia', 39.469907, -0.376288),
 
   (11, 7, 14, 8,  'Intel Core i5-13600K',             'BX8071513600K',
    'Excelente relación calidad-precio. Socket LGA1700. Con pasta térmica nueva.',
    '{"nucleos":"14 (6P+8E)","frecuencia_base":"3.5 GHz","frecuencia_boost":"5.1 GHz","socket":"LGA1700","tdp":"125W"}',
-   220.00, 'good', 'published'),
+   220.00, 'good', 'published', 'Sevilla', 37.389092, -5.984459),
 
   (12, 8, 14, 9,  'AMD Ryzen 5 7600X',                '100-100000593WOF',
    'Ideal para gaming, muy eficiente. Sin uso, caja abierta para revisar.',
    '{"nucleos":"6","frecuencia_base":"4.7 GHz","frecuencia_boost":"5.3 GHz","socket":"AM5","tdp":"105W"}',
-   180.00, 'new', 'published'),
+   180.00, 'new', 'published', 'Zaragoza', 41.648823, -0.889085),
 
   -- ── TARJETAS GRÁFICAS ────────────────────────────────────
   (13, 5, 15, 10, 'NVIDIA RTX 4080 ASUS ROG Strix',  'ROG-STRIX-RTX4080-O16G',
    'Comprada hace 6 meses. Sin minería. Funciona perfectamente.',
    '{"vram":"16GB GDDR6X","bus":"256-bit","tdp":"320W","conectores":"3x DP 1.4a, 1x HDMI 2.1"}',
-   850.00, 'like_new', 'published'),
+   850.00, 'like_new', 'published', 'Bilbao', 43.263013, -2.935),
 
   (14, 6, 15, 4,  'MSI RTX 3070 Gaming X Trio',      'RTX 3070 GAMING X TRIO',
    'Tarjeta en buen estado. Drivers actualizados. Sin problemas de artefactos.',
    '{"vram":"8GB GDDR6","bus":"256-bit","tdp":"220W","conectores":"3x DP 1.4, 1x HDMI 2.1"}',
-   380.00, 'good', 'published'),
+   380.00, 'good', 'published', 'Málaga', 36.721303, -4.421398),
 
   (15, 9, 15, 3,  'ASUS TUF Gaming RTX 4070',        'TUF-RTX4070-O12G',
    'Solo 3 meses de uso. Refrigeración excelente, muy silenciosa.',
    '{"vram":"12GB GDDR6X","bus":"192-bit","tdp":"200W","conectores":"3x DP 1.4a, 1x HDMI 2.1"}',
-   580.00, 'like_new', 'published'),
+   580.00, 'like_new', 'published', 'Madrid', 40.416775, -3.70379),
 
   (16, 7, 15, 10, 'NVIDIA RTX 3060 Founders Edition','RTX 3060 FE',
    'Tarjeta de referencia NVIDIA. Sin minería, solo gaming casual.',
    '{"vram":"12GB GDDR6","bus":"192-bit","tdp":"170W","conectores":"3x DP 1.4, 1x HDMI 2.1"}',
-   270.00, 'good', 'published'),
+   270.00, 'good', 'published', 'Barcelona', 41.385064, 2.173403),
 
   -- ── MEMORIAS RAM ─────────────────────────────────────────
   (17, 3, 17, 11, 'Corsair Vengeance DDR5 32GB Kit', 'CMK32GX5M2B5600C36',
    'Kit 2x16GB DDR5-5600. Solo usado en un build de pruebas durante 2 semanas.',
    '{"capacidad":"32GB (2x16GB)","tipo":"DDR5","velocidad":"5600 MHz","latencia":"CL36","voltaje":"1.25V"}',
-   110.00, 'like_new', 'published'),
+   110.00, 'like_new', 'published', 'Valencia', 39.469907, -0.376288),
 
   (18, 4, 17, 12, 'Kingston Fury Beast DDR4 16GB',   'KF432C16BBK2/16',
    'Kit 2x8GB DDR4-3200. Compatible con Intel y AMD. Perfil XMP activado.',
    '{"capacidad":"16GB (2x8GB)","tipo":"DDR4","velocidad":"3200 MHz","latencia":"CL16","voltaje":"1.35V"}',
-   45.00, 'good', 'published'),
+   45.00, 'good', 'published', 'Sevilla', 37.389092, -5.984459),
 
   -- ── MONITORES ────────────────────────────────────────────
   (19, 4, 3,  15, 'LG UltraWide 34WP65G-B',         '34WP65G-B',
    'Monitor 34" curvo. Panel IPS, 75Hz. Sin píxeles muertos.',
    '{"resolucion":"3440x1440 UWQHD","panel":"IPS","frecuencia":"75Hz","tiempo_respuesta":"5ms","hdr":"HDR10"}',
-   320.00, 'good', 'published'),
+   320.00, 'good', 'published', 'Zaragoza', 41.648823, -0.889085),
 
   (20, 5, 3,  3,  'ASUS ProArt PA279CV',             'PA279CV',
    'Monitor profesional 4K calibrado de fábrica. DeltaE < 2. Poco uso.',
    '{"resolucion":"3840x2160 4K","panel":"IPS","frecuencia":"60Hz","tiempo_respuesta":"5ms","hdr":"DisplayHDR 400"}',
-   450.00, 'like_new', 'published'),
+   450.00, 'like_new', 'published', 'Bilbao', 43.263013, -2.935),
 
   (21, 8, 3,  2,  'Samsung Odyssey G7 32"',          'LC32G75TQSRXEN',
    'Panel VA curvo 1000R. 240Hz. Ideal para gaming competitivo.',
    '{"resolucion":"2560x1440 QHD","panel":"VA Curvo","frecuencia":"240Hz","tiempo_respuesta":"1ms","hdr":"HDR600"}',
-   420.00, 'good', 'published'),
+   420.00, 'good', 'published', 'Málaga', 36.721303, -4.421398),
 
   (22, 9, 3,  15, 'LG UltraGear 27GP850-B',         '27GP850-B',
    'Panel Nano IPS, 165Hz, compatible G-Sync y FreeSync.',
    '{"resolucion":"2560x1440 QHD","panel":"Nano IPS","frecuencia":"165Hz","tiempo_respuesta":"1ms","hdr":"HDR400"}',
-   280.00, 'like_new', 'published'),
+   280.00, 'like_new', 'published', 'Madrid', 40.416775, -3.70379),
 
   -- ── SSD ──────────────────────────────────────────────────
   (23, 6, 21, 12, 'Kingston NV2 2TB NVMe',           'SNV2S/2000G',
    'SSD sin usar, en blíster original. M.2 2280 PCIe 4.0.',
    '{"capacidad":"2TB","interfaz":"NVMe PCIe 4.0 x4","lectura":"3500 MB/s","escritura":"2800 MB/s","formato":"M.2 2280"}',
-   90.00, 'new', 'published'),
+   90.00, 'new', 'published', 'Barcelona', 41.385064, 2.173403),
 
   (24, 7, 23, 16, 'Sony 1TB SSD Externo',            'SL-E1T',
    'SSD externo compacto. USB 3.2 Gen2. Incluye cable USB-C.',
    '{"capacidad":"1TB","interfaz":"USB 3.2 Gen2","lectura":"1050 MB/s","escritura":"1000 MB/s","formato":"Externo"}',
-   70.00, 'like_new', 'published'),
+   70.00, 'like_new', 'published', 'Valencia', 39.469907, -0.376288),
 
   (25, 3, 22, 13, 'Seagate Barracuda 4TB',           'ST4000DM004',
    'HDD 3.5" para almacenamiento masivo. 7200 RPM. Sin sectores defectuosos.',
    '{"capacidad":"4TB","rpm":"7200","interfaz":"SATA III","formato":"3.5 pulgadas","cache":"256MB"}',
-   55.00, 'good', 'published'),
+   55.00, 'good', 'published', 'Sevilla', 37.389092, -5.984459),
 
   -- ── PERIFÉRICOS: TECLADOS ────────────────────────────────
   (26, 3, 25, 18, 'Razer BlackWidow V3 Pro',         'RZ03-03531600-R3M1',
    'Teclado mecánico inalámbrico. Switches Green. RGB funcionando.',
    '{"switches":"Razer Green Clicky","conexion":"Bluetooth / USB","retroiluminacion":"Chroma RGB","layout":"ES"}',
-   100.00, 'good', 'published'),
+   100.00, 'good', 'published', 'Zaragoza', 41.648823, -0.889085),
 
   (27, 9, 25, 17, 'Logitech G915 TKL',               'G915 TKL',
    'Teclado inalámbrico de bajo perfil. Switches GL Tactile. Sin numpad.',
    '{"switches":"GL Tactile","conexion":"LIGHTSPEED / Bluetooth / USB","retroiluminacion":"RGB","layout":"ES","formato":"TKL"}',
-   130.00, 'like_new', 'published'),
+   130.00, 'like_new', 'published', 'Bilbao', 43.263013, -2.935),
 
   -- ── PERIFÉRICOS: RATONES ─────────────────────────────────
   (28, 4, 26, 17, 'Logitech G Pro X Superlight 2',  'G Pro X Superlight 2',
    'Ratón ultraligero gaming. 63g. Sensor HERO 2. Con todos los accesorios.',
    '{"peso":"63g","sensor":"HERO 2 25600 DPI","conexion":"LIGHTSPEED inalámbrico","botones":"5"}',
-   110.00, 'like_new', 'published'),
+   110.00, 'like_new', 'published', 'Málaga', 36.721303, -4.421398),
 
   (29, 8, 26, 18, 'Razer DeathAdder V3 HyperSpeed',  'DeathAdder V3 HS',
    'Ratón inalámbrico ergonómico. 64g. Ideal para palma grande.',
    '{"peso":"64g","sensor":"Razer Focus X 26000 DPI","conexion":"HyperSpeed inalámbrico","botones":"6"}',
-   65.00, 'good', 'published'),
+   65.00, 'good', 'published', 'Madrid', 40.416775, -3.70379),
 
   -- ── PERIFÉRICOS: AURICULARES ─────────────────────────────
   (30, 5, 27, 16, 'Sony WH-1000XM5',                 'WH1000XM5/B',
    'Cancelación de ruido líder del mercado. Se venden por cambio de modelo.',
    '{"tipo":"Over-ear","anc":"Si","conexion":"Bluetooth 5.2 / jack 3.5mm","bateria":"30h","codec":"LDAC, AAC, SBC"}',
-   220.00, 'like_new', 'published'),
+   220.00, 'like_new', 'published', 'Barcelona', 41.385064, 2.173403),
 
   (31, 7, 27, 18, 'Razer BlackShark V2 Pro',         'BlackShark V2 Pro',
    'Auriculares gaming inalámbricos. THX Spatial Audio. Micrófono desmontable.',
    '{"tipo":"Over-ear","conexion":"HyperSpeed inalámbrico / USB","bateria":"70h","frecuencia":"12Hz-28kHz"}',
-   120.00, 'good', 'published'),
+   120.00, 'good', 'published', 'Valencia', 39.469907, -0.376288),
 
   -- ── SMARTPHONES ──────────────────────────────────────────
   (32, 6, 30, 1,  'Apple iPhone 15 Pro 256GB',       'A3104',
    'Color titanio natural. Batería al 97%. Con funda y cristal templado.',
    '{"almacenamiento":"256GB","color":"Titanio natural","pantalla":"6.1 Super Retina XDR","chip":"A17 Pro","camara":"48MP Triple"}',
-   900.00, 'like_new', 'published'),
+   900.00, 'like_new', 'published', 'Sevilla', 37.389092, -5.984459),
 
   (33, 3, 30, 2,  'Samsung Galaxy S24 Ultra',        'SM-S928B',
    'Color negro titanio. Incluye S-Pen. Estado perfecto.',
    '{"almacenamiento":"256GB","color":"Negro titanio","pantalla":"6.8 Dynamic AMOLED 2X 120Hz","chip":"Snapdragon 8 Gen 3","camara":"200MP Quad"}',
-   950.00, 'like_new', 'published'),
+   950.00, 'like_new', 'published', 'Zaragoza', 41.648823, -0.889085),
 
   (34, 9, 30, 1,  'Apple iPhone 14 128GB',           'MPVF3QL/A',
    'Color negro medianoche. Batería al 89%. Sin accesorios, solo cable.',
    '{"almacenamiento":"128GB","color":"Negro medianoche","pantalla":"6.1 Super Retina XDR","chip":"A15 Bionic","camara":"12MP Dual"}',
-   550.00, 'good', 'published'),
+   550.00, 'good', 'published', 'Bilbao', 43.263013, -2.935),
 
   (35, 7, 31, 5,  'Lenovo Tab P12 Pro',              'TB-Q706F',
    'Tablet AMOLED 12.6". Incluye teclado y stylus. Como nueva.',
    '{"almacenamiento":"256GB","pantalla":"12.6 AMOLED 2K","chip":"Snapdragon 870","ram":"8GB","bateria":"10200mAh"}',
-   480.00, 'like_new', 'published'),
+   480.00, 'like_new', 'published', 'Málaga', 36.721303, -4.421398),
 
   -- ── ARTÍCULO VENDIDO ─────────────────────────────────────
   (36, 4, 17, 11, 'Corsair DDR4 16GB (VENDIDO)',     'CMK16GX4M2B3200C16',
    'Kit vendido. Ya no disponible.',
    '{"capacidad":"16GB (2x8GB)","tipo":"DDR4","velocidad":"3200 MHz","latencia":"CL16"}',
-   40.00, 'good', 'sold'),
+   40.00, 'good', 'sold', 'Madrid', 40.416775, -3.70379),
 
   -- ── ARTÍCULOS PARA FLUJO DE MODERACIÓN ───────────────────
   (37, 6, 30, 1,  'iPhone robado (TEST)',             NULL,
    'Artículo de prueba para flujo de moderación — bajo revisión.',
-   NULL, 1.00, 'poor', 'under_review'),
+   NULL, 1.00, 'poor', 'under_review', 'Barcelona', 41.385064, 2.173403),
 
   (38, 4, 15, 10, 'GPU minada (TEST)',                NULL,
    'Artículo de prueba eliminado por moderación.',
-   NULL, 1.00, 'poor', 'removed'),
+   NULL, 1.00, 'poor', 'removed', 'Valencia', 39.469907, -0.376288),
 
   (39, 8, 14, 8,  'CPU dudosa (TEST)',                NULL,
    'Segundo artículo de prueba bajo revision moderacion.',
-   NULL, 1.00, 'poor', 'under_review');
+   NULL, 1.00, 'poor', 'under_review', 'Sevilla', 37.389092, -5.984459);
+
 
 -- ============================================================
 -- ITEM PHOTOS

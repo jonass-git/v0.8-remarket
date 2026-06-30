@@ -24,7 +24,7 @@ cp .env.example .env
 
 ```bash
 mysql -u root -p < ../BBDD.sql
-mysql -u root -p secondhand_platform < ../seed_data.sql
+mysql -u root -p proyect_shop_BD < ../seed_data.sql
 ```
 
 ## Ejecución
