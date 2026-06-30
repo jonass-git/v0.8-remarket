@@ -2,7 +2,7 @@
 --  Datos de prueba – Proyecto_Final_UNIR (tecnología)
 -- ============================================================
 
-USE Proyecto_Final_UNIR;
+USE proyect_shop_BD;
 
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE valuations;
