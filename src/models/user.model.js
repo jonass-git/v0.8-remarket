@@ -24,23 +24,6 @@ async function findById(id) {
   return rows[0] || null;
 }
 
-async function findAllPublic({ role, status, search, page = 1, perPage = 20 } = {}) {
-  const conditions = [];
-  const params = [];
-  if (role)   { conditions.push('role = ?');   params.push(role); }
-  if (status) { conditions.push('status = ?'); params.push(status); }
-  if (search) { conditions.push('(username LIKE ? OR email LIKE ?)'); params.push(`%${search}%`, `%${search}%`); }
-  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
-  const offset = (page - 1) * perPage;
-
-  const [rows] = await pool.query(
-    `SELECT id, username, email, role, status, avatar_url, created_at FROM users ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
-    [...params, perPage, offset]
-  );
-  const [countRows] = await pool.query(`SELECT COUNT(*) AS total FROM users ${where}`, params);
-  return { results: rows, total: countRows[0].total, page, per_page: perPage, total_pages: Math.ceil(countRows[0].total / perPage) };
-}
-
 async function create({ username, email, password_hash }) {
   const [result] = await pool.query(
     'INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)',
@@ -49,28 +32,45 @@ async function create({ username, email, password_hash }) {
   return result.insertId;
 }
 
-async function update(id, { username, email, avatar_url }) {
-  const fields = [];
+async function findAll({ search, role, status } = {}) {
+  const conditions = [];
   const params = [];
-  if (username !== undefined)  { fields.push('username = ?');  params.push(username); }
-  if (email !== undefined)     { fields.push('email = ?');     params.push(email); }
-  if (avatar_url !== undefined){ fields.push('avatar_url = ?'); params.push(avatar_url); }
-  if (!fields.length) return 0;
-  params.push(id);
-  const [result] = await pool.query(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`, params);
-  return result.affectedRows;
+
+  if (search)  { conditions.push('(username LIKE ? OR email LIKE ?)'); params.push(`%${search}%`, `%${search}%`); }
+  if (role)    { conditions.push('role = ?');   params.push(role); }
+  if (status)  { conditions.push('status = ?'); params.push(status); }
+
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+
+  const [rows] = await pool.query(
+    `SELECT id, username, email, role, status, avatar_url, created_at FROM users ${where} ORDER BY created_at DESC`,
+    params
+  );
+  return rows;
+}
+
+async function update(id, { username, email, avatar_url }) {
+  const [result] = await pool.query(
+    'UPDATE users SET username = ?, email = ?, avatar_url = ? WHERE id = ?',
+    [username, email, avatar_url || null, id]
+  );
+  return result.affectedRows > 0;
 }
 
 async function updateRole(id, role) {
-  if (!['user', 'moderator', 'admin'].includes(role)) return 0;
-  const [result] = await pool.query('UPDATE users SET role = ? WHERE id = ?', [role, id]);
-  return result.affectedRows;
+  const [result] = await pool.query(
+    'UPDATE users SET role = ? WHERE id = ?',
+    [role, id]
+  );
+  return result.affectedRows > 0;
 }
 
 async function updateStatus(id, status) {
-  if (!['active', 'blocked', 'deleted'].includes(status)) return 0;
-  const [result] = await pool.query('UPDATE users SET status = ? WHERE id = ?', [status, id]);
-  return result.affectedRows;
+  const [result] = await pool.query(
+    'UPDATE users SET status = ? WHERE id = ?',
+    [status, id]
+  );
+  return result.affectedRows > 0;
 }
 
-module.exports = { findByUsername, findByEmail, findById, findAllPublic, create, update, updateRole, updateStatus };
+module.exports = { findByUsername, findByEmail, findById, findAll, create, update, updateRole, updateStatus };

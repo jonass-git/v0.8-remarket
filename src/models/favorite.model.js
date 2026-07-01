@@ -1,29 +1,30 @@
 const pool = require('../config/db');
 
-async function findByUser(userId) {
+async function findAllByUser(userId) {
   const [rows] = await pool.query(
-    `SELECT i.id, i.title, i.model, i.price, i.item_condition, i.status, i.location, i.created_at,
-            c.name AS category_name,
-            b.name AS brand_name,
-            (SELECT url FROM item_photos WHERE item_id = i.id ORDER BY sort_order LIMIT 1) AS cover_photo,
-            f.created_at AS favorited_at
+    `SELECT f.item_id, i.title, i.model, i.price, i.item_condition, i.specs, i.status
      FROM favorites f
      JOIN items i ON i.id = f.item_id
-     JOIN categories c ON c.id = i.category_id
-     LEFT JOIN brands b ON b.id = i.brand_id
-     WHERE f.user_id = ?
-     ORDER BY f.created_at DESC`,
+     WHERE f.user_id = ?`,
     [userId]
   );
   return rows;
 }
 
-async function add(userId, itemId) {
+async function findByUserAndItem(userId, itemId) {
+  const [rows] = await pool.query(
+    'SELECT user_id, item_id FROM favorites WHERE user_id = ? AND item_id = ?',
+    [userId, itemId]
+  );
+  return rows[0] || null;
+}
+
+async function create({ userId, itemId }) {
   const [result] = await pool.query(
     'INSERT INTO favorites (user_id, item_id) VALUES (?, ?)',
     [userId, itemId]
   );
-  return result.insertId;
+  return result.affectedRows > 0;
 }
 
 async function remove(userId, itemId) {
@@ -31,24 +32,21 @@ async function remove(userId, itemId) {
     'DELETE FROM favorites WHERE user_id = ? AND item_id = ?',
     [userId, itemId]
   );
-  return result.affectedRows;
+  return result.affectedRows > 0;
 }
 
-async function has(userId, itemId) {
+async function itemExists(itemId) {
   const [rows] = await pool.query(
-    'SELECT 1 FROM favorites WHERE user_id = ? AND item_id = ? LIMIT 1',
-    [userId, itemId]
+    'SELECT id FROM items WHERE id = ? LIMIT 1',
+    [itemId]
   );
-  return rows.length > 0;
+  return Boolean(rows[0]);
 }
 
-async function favoriteIdsForUser(userId, itemIds) {
-  if (!itemIds.length) return new Set();
-  const [rows] = await pool.query(
-    'SELECT item_id FROM favorites WHERE user_id = ? AND item_id IN (?)',
-    [userId, itemIds]
-  );
-  return new Set(rows.map(r => r.item_id));
-}
-
-module.exports = { findByUser, add, remove, has, favoriteIdsForUser };
+module.exports = {
+  findAllByUser,
+  findByUserAndItem,
+  create,
+  remove,
+  itemExists,
+};

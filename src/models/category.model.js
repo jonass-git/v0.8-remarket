@@ -1,5 +1,12 @@
 const pool = require('../config/db');
 
+async function findAll() {
+  const [rows] = await pool.query(
+    'SELECT id, name FROM categories ORDER BY name'
+  );
+  return rows;
+}
+
 async function findAllTree() {
   const [rows] = await pool.query(
     'SELECT id, parent_id, name, slug FROM categories ORDER BY parent_id IS NULL DESC, name'
@@ -17,40 +24,52 @@ async function findAllTree() {
   return roots;
 }
 
-async function findAll() {
-  const [rows] = await pool.query(
-    'SELECT id, parent_id, name, slug, created_at FROM categories ORDER BY name'
-  );
-  return rows;
-}
-
 async function findById(id) {
   const [rows] = await pool.query(
-    'SELECT id, parent_id, name, slug, created_at FROM categories WHERE id = ?',
+    'SELECT id, name FROM categories WHERE id = ? LIMIT 1',
     [id]
   );
   return rows[0] || null;
 }
 
-async function create({ parent_id, name, slug }) {
+async function create({ name }) {
   const [result] = await pool.query(
-    'INSERT INTO categories (parent_id, name, slug) VALUES (?, ?, ?)',
-    [parent_id || null, name, slug]
+    'INSERT INTO categories (name, slug) VALUES (?, ?)',
+    [name, name.toLowerCase().replace(/\s+/g, '-')]
   );
   return result.insertId;
 }
 
-async function update(id, { parent_id, name, slug }) {
+async function update(id, { name }) {
   const [result] = await pool.query(
-    'UPDATE categories SET parent_id = ?, name = ?, slug = ? WHERE id = ?',
-    [parent_id || null, name, slug, id]
+    'UPDATE categories SET name = ? WHERE id = ?',
+    [name, id]
   );
-  return result.affectedRows;
+  return result.affectedRows > 0;
 }
 
 async function remove(id) {
-  const [result] = await pool.query('DELETE FROM categories WHERE id = ?', [id]);
-  return result.affectedRows;
+  const [result] = await pool.query(
+    'DELETE FROM categories WHERE id = ?',
+    [id]
+  );
+  return result.affectedRows > 0;
 }
 
-module.exports = { findAll, findAllTree, findById, create, update, remove };
+async function hasItems(id) {
+  const [rows] = await pool.query(
+    'SELECT COUNT(*) AS count FROM items WHERE category_id = ?',
+    [id]
+  );
+  return rows[0].count > 0;
+}
+
+module.exports = {
+  findAll,
+  findAllTree,
+  findById,
+  create,
+  update,
+  remove,
+  hasItems,
+};

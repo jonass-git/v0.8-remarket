@@ -1,5 +1,41 @@
 const pool = require('../config/db');
 
+async function findAll({ status } = {}) {
+  const where = status ? 'WHERE r.status = ?' : "WHERE r.status = 'pending'";
+  const params = status ? [status] : [];
+
+  const [rows] = await pool.query(
+    `SELECT r.id, r.reason, r.status, r.created_at, r.resolved_at,
+            r.item_id, i.title AS item_title,
+            r.reporter_id, u.username AS reporter_username,
+            r.moderator_id, m.username AS moderator_username
+     FROM reports r
+     JOIN items i ON i.id = r.item_id
+     JOIN users u ON u.id = r.reporter_id
+     LEFT JOIN users m ON m.id = r.moderator_id
+     ${where}
+     ORDER BY r.created_at DESC`,
+    params
+  );
+  return rows;
+}
+
+async function findById(id) {
+  const [rows] = await pool.query(
+    `SELECT r.id, r.reason, r.status, r.moderator_note, r.created_at, r.resolved_at,
+            r.item_id, i.title AS item_title, i.status AS item_status,
+            r.reporter_id, u.username AS reporter_username,
+            r.moderator_id, m.username AS moderator_username
+     FROM reports r
+     JOIN items i ON i.id = r.item_id
+     JOIN users u ON u.id = r.reporter_id
+     LEFT JOIN users m ON m.id = r.moderator_id
+     WHERE r.id = ?`,
+    [id]
+  );
+  return rows[0] || null;
+}
+
 async function create({ item_id, reporter_id, reason }) {
   const [result] = await pool.query(
     'INSERT INTO reports (item_id, reporter_id, reason) VALUES (?, ?, ?)',
@@ -8,57 +44,20 @@ async function create({ item_id, reporter_id, reason }) {
   return result.insertId;
 }
 
-async function findAllPending() {
-  const [rows] = await pool.query(`
-    SELECT r.id, r.item_id, r.reporter_id, r.reason, r.status, r.created_at,
-           i.title AS item_title, i.status AS item_status,
-           u.username AS reporter_username
-    FROM reports r
-    JOIN items i ON i.id = r.item_id
-    JOIN users u ON u.id = r.reporter_id
-    WHERE r.status = 'pending'
-    ORDER BY r.created_at DESC
-  `);
-  return rows;
+async function resolve(id, { moderator_id, moderator_note, status }) {
+  const [result] = await pool.query(
+    'UPDATE reports SET moderator_id = ?, moderator_note = ?, status = ?, resolved_at = NOW() WHERE id = ?',
+    [moderator_id, moderator_note || null, status, id]
+  );
+  return result.affectedRows > 0;
 }
 
-async function findById(id) {
-  const [rows] = await pool.query(`
-    SELECT r.*, i.title AS item_title, i.status AS item_status, i.user_id AS item_owner_id,
-           u.username AS reporter_username
-    FROM reports r
-    JOIN items i ON i.id = r.item_id
-    JOIN users u ON u.id = r.reporter_id
-    WHERE r.id = ?
-  `, [id]);
-  return rows[0] || null;
+async function existsByReporterAndItem(reporter_id, item_id) {
+  const [rows] = await pool.query(
+    "SELECT id FROM reports WHERE reporter_id = ? AND item_id = ? AND status = 'pending'",
+    [reporter_id, item_id]
+  );
+  return rows.length > 0;
 }
 
-async function resolve(id, { moderator_id, decision, note }) {
-  const newItemStatus = decision === 'resolved_removed' ? 'removed' : 'published';
-  const conn = await pool.getConnection();
-  try {
-    await conn.beginTransaction();
-    const [reportRes] = await conn.query(
-      `UPDATE reports
-       SET status = ?, moderator_id = ?, moderator_note = ?, resolved_at = NOW()
-       WHERE id = ? AND status = 'pending'`,
-      [decision, moderator_id, note || null, id]
-    );
-    if (reportRes.affectedRows === 0) {
-      await conn.rollback();
-      return 0;
-    }
-    const [reportRow] = await conn.query('SELECT item_id FROM reports WHERE id = ?', [id]);
-    await conn.query('UPDATE items SET status = ? WHERE id = ?', [newItemStatus, reportRow[0].item_id]);
-    await conn.commit();
-    return 1;
-  } catch (e) {
-    await conn.rollback();
-    throw e;
-  } finally {
-    conn.release();
-  }
-}
-
-module.exports = { create, findAllPending, findById, resolve };
+module.exports = { findAll, findById, create, resolve, existsByReporterAndItem };

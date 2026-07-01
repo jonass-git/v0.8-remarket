@@ -1,76 +1,107 @@
 const UserModel = require('../models/user.model');
 
-function publicProfile(u) {
-  if (!u) return null;
-  return {
-    id: u.id,
-    username: u.username,
-    avatar_url: u.avatar_url,
-    role: u.role,
-    created_at: u.created_at,
-  };
+async function listUsers(req, res, next) {
+  try {
+    const { search, role, status } = req.query;
+    const users = await UserModel.findAll({ search, role, status });
+    res.json(users);
+  } catch (err) {
+    next(err);
+  }
 }
 
-async function getUsers(req, res, next) {
+async function getUser(req, res, next) {
   try {
-    res.json(await UserModel.findAllPublic(req.query));
-  } catch (e) { next(e); }
-}
-
-async function getUserById(req, res, next) {
-  try {
-    const u = await UserModel.findById(req.params.id);
-    if (!u) return res.status(404).json({ error: 'Usuario no encontrado' });
-    res.json(publicProfile(u));
-  } catch (e) { next(e); }
+    const user = await UserModel.findById(req.params.id);
+    if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+    const { password_hash, email, ...publicProfile } = user;
+    res.json(publicProfile);
+  } catch (err) {
+    next(err);
+  }
 }
 
 async function updateUser(req, res, next) {
   try {
-    const target = await UserModel.findById(req.params.id);
-    if (!target) return res.status(404).json({ error: 'Usuario no encontrado' });
-
-    const isSelf = target.id === req.user.id;
+    const { id } = req.params;
+    const isOwner = req.user.id === Number(id);
     const isAdmin = req.user.role === 'admin';
-    if (!isSelf && !isAdmin) return res.status(403).json({ error: 'No autorizado' });
+    if (!isOwner && !isAdmin) {
+      const err = new Error('No tienes permiso para editar este usuario');
+      err.status = 403;
+      return next(err);
+    }
 
-    const allowed = isAdmin
-      ? { username: req.body.username, email: req.body.email, avatar_url: req.body.avatar_url }
-      : { username: req.body.username, email: req.body.email, avatar_url: req.body.avatar_url };
+    const user = await UserModel.findById(id);
+    if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
 
-    await UserModel.update(req.params.id, allowed);
-    res.json({ message: 'Usuario actualizado' });
-  } catch (e) { next(e); }
+    const { username, email, avatar_url } = req.body;
+    if (!username || !email) return res.status(400).json({ error: 'username y email son obligatorios' });
+
+    await UserModel.update(id, { username, email, avatar_url });
+    res.json({ id: Number(id), username, email, avatar_url: avatar_url || null });
+  } catch (err) {
+    next(err);
+  }
 }
 
-async function updateUserRole(req, res, next) {
+async function updateRole(req, res, next) {
   try {
-    const affected = await UserModel.updateRole(req.params.id, req.body.role);
-    if (!affected) return res.status(400).json({ error: 'Rol inválido o usuario no encontrado' });
-    res.json({ message: 'Rol actualizado' });
-  } catch (e) { next(e); }
+    const { id } = req.params;
+    const { role } = req.body;
+    const validRoles = ['user', 'moderator', 'admin'];
+    if (!role || !validRoles.includes(role)) {
+      return res.status(400).json({ error: 'Rol no válido. Valores permitidos: user, moderator, admin' });
+    }
+
+    const user = await UserModel.findById(id);
+    if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+
+    await UserModel.updateRole(id, role);
+    res.json({ id: Number(id), role });
+  } catch (err) {
+    next(err);
+  }
 }
 
-async function updateUserStatus(req, res, next) {
+async function updateStatus(req, res, next) {
   try {
-    const affected = await UserModel.updateStatus(req.params.id, req.body.status);
-    if (!affected) return res.status(400).json({ error: 'Estado inválido o usuario no encontrado' });
-    res.json({ message: 'Estado actualizado' });
-  } catch (e) { next(e); }
+    const { id } = req.params;
+    const { status } = req.body;
+    const validStatuses = ['active', 'blocked'];
+    if (!status || !validStatuses.includes(status)) {
+      return res.status(400).json({ error: 'Estado no válido. Valores permitidos: active, blocked' });
+    }
+
+    const user = await UserModel.findById(id);
+    if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+
+    await UserModel.updateStatus(id, status);
+    res.json({ id: Number(id), status });
+  } catch (err) {
+    next(err);
+  }
 }
 
 async function deleteUser(req, res, next) {
   try {
-    const target = await UserModel.findById(req.params.id);
-    if (!target) return res.status(404).json({ error: 'Usuario no encontrado' });
-
-    const isSelf = target.id === req.user.id;
+    const { id } = req.params;
+    const isOwner = req.user.id === Number(id);
     const isAdmin = req.user.role === 'admin';
-    if (!isSelf && !isAdmin) return res.status(403).json({ error: 'No autorizado' });
+    if (!isOwner && !isAdmin) {
+      const err = new Error('No tienes permiso para eliminar este usuario');
+      err.status = 403;
+      return next(err);
+    }
 
-    await UserModel.updateStatus(req.params.id, 'deleted');
-    res.json({ message: 'Cuenta marcada como eliminada' });
-  } catch (e) { next(e); }
+    const user = await UserModel.findById(id);
+    if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+
+    await UserModel.updateStatus(id, 'deleted');
+    res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
 }
 
-module.exports = { getUsers, getUserById, updateUser, updateUserRole, updateUserStatus, deleteUser };
+module.exports = { listUsers, getUser, updateUser, updateRole, updateStatus, deleteUser };

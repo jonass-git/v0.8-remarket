@@ -1,7 +1,6 @@
 const router = require('express').Router();
 const requireAuth = require('../middlewares/auth.middleware');
 const itemsController = require('../controllers/items.controller');
-const photosController = require('../controllers/photos.controller');
 
 /**
  * @swagger
@@ -170,8 +169,5 @@ router.delete('/:id', requireAuth, itemsController.deleteItem);
  *         description: Artículo no encontrado
  */
 router.patch('/:id/sell', requireAuth, itemsController.sellItem);
-
-router.post('/:id/photos',         requireAuth, photosController.addPhoto);
-router.delete('/:id/photos/:photoId', requireAuth, photosController.removePhoto);
 
 module.exports = router;
